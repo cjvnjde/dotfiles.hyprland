@@ -66,6 +66,39 @@ Firefox and Zen picture-in-picture video windows float above tiled windows and
 are pinned across workspaces on their monitor. They open at 640 × 360; use
 `Super+right-drag` to resize them. Normal browser windows are unaffected.
 
+## Steam Deck Remote Play (opt-in)
+
+`steam-deck-display.py` switches the already-shared monitor to **1280×800 (16:10)**
+when Steam starts a stream to a client named `steamdeck`. It restores the previous
+mode when streaming ends or Steam exits. This changes the physical monitor too;
+it does not add a virtual display or change the video codec.
+
+1. On the Linux host, start Steam with `-pipewire` and share the **whole monitor**.
+   For persistent menu launches on Arch, generate the per-user launcher below.
+   If you already customized it, add `-pipewire` after `/usr/bin/steam` on each
+   `Exec=` line instead. Fully exit and reopen Steam for it to take effect.
+
+   ```sh
+   dest="${XDG_DATA_HOME:-$HOME/.local/share}/applications/steam.desktop"
+   mkdir -p "$(dirname "$dest")"
+   (set -C; sed 's|^Exec=/usr/bin/steam |Exec=/usr/bin/steam -pipewire |' /usr/share/applications/steam.desktop > "$dest")
+   ```
+
+2. Run `hyprctl monitors` and find a supported `1280x800` mode on that monitor.
+   Add this hook to the ignored `local.lua`, replacing the example connector and
+   refresh rate with the exact values from the mode list (without `Hz`):
+
+   ```lua
+   hl.on('hyprland.start', function()
+       hl.exec_cmd('env STEAM_DECK_OUTPUT=DP-1 STEAM_DECK_HZ=59.81 /usr/bin/python3 "$HOME/.config/hypr/steam-deck-display.py"')
+   end)
+   ```
+
+   The watcher starts at the next Hyprland login. To use it immediately, run the
+   `env …` command from the hook in a terminal before connecting the Deck.
+   It uses native Steam's `~/.steam/root/logs/streaming_log.txt`, GNU `tail`
+   and Linux Python 3.9+ (`os.pidfd_open`).
+
 ## Scratchpads
 
 `Super+S` and `Super+N` toggle independent scratchpads. `Super+Alt+S/N` moves
