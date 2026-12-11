@@ -27,6 +27,8 @@ borderless.
 | `Super+T` | Toggle floating |
 | `Super+W` | Close window |
 | `Super+M` | Toggle default microphone mute |
+| `Super+F10` | Forward to OBS: start/stop recording |
+| `Super+F11` | Forward to OBS: pause/resume recording |
 | `Super+H/J/K/L` | Focus left/down/up/right |
 | `Super+Shift+H/J/K/L` | Move window |
 | `Super+1..0` | Go to workspace 1-10 |
@@ -59,6 +61,14 @@ not `F13`/`F14` keysyms: the default XKB map names these keys
 them reach the focused application.
 Notifications are not replayed after login or reconnect; flip away from
 your desired position and back if the desktop missed the change.
+
+## OBS recording shortcuts
+
+In OBS **Settings → Hotkeys**, assign `Super+F10` to both Start Recording and
+Stop Recording, and `Super+F11` to both Pause Recording and Unpause Recording.
+Use **Never disable hotkeys** under **Settings → Advanced → Hotkeys**. Hyprland
+forwards these keys to the native Wayland OBS window (`com.obsproject.Studio`),
+including when another workspace is focused. OBS must be running.
 
 ## Browser picture-in-picture
 

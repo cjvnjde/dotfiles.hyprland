@@ -83,6 +83,11 @@ hl.bind(mod .. " + SHIFT + F", hl.dsp.exec_cmd("nautilus"))
 hl.bind(mod .. " + SHIFT + B", hl.dsp.exec_cmd([[sh -c 'gtk-launch "$(xdg-settings get default-web-browser)"']]))
 hl.bind(mod .. " + W", hl.dsp.window.close())
 
+-- Let OBS receive its own recording shortcuts even on another workspace.
+local obs_window = [[class:^com\.obsproject\.Studio$]]
+hl.bind(mod .. " + F10", hl.dsp.pass({ window = obs_window }))
+hl.bind(mod .. " + F11", hl.dsp.pass({ window = obs_window }))
+
 -- Universal clipboard: keep Ctrl+C as SIGINT in terminals.
 -- Add custom terminal app IDs here if needed (matched case-insensitively).
 local terminal_classes = {
