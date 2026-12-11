@@ -127,6 +127,16 @@ hl.window_rule({
     size = "640 360",
 })
 
+-- Float Steam's secondary windows, but leave the main client tiled.
+hl.window_rule({
+    name = "steam-secondary-windows",
+    match = {
+        initial_class = "^steam$",
+        initial_title = "negative:^Steam$",
+    },
+    float = true,
+})
+
 -- Windows
 hl.bind(mod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }))
 hl.bind(mod .. " + T", hl.dsp.window.float({ action = "toggle" }))
