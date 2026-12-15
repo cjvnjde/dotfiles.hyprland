@@ -137,6 +137,14 @@ hl.window_rule({
     float = true,
 })
 
+-- Keep standalone Android Emulator windows at their Qt-provided size and
+-- position instead of tiling the phone UI. The separate toolbar shares this class.
+hl.window_rule({
+    name = "android-emulator-floating",
+    match = { initial_class = "^Emulator$" },
+    float = true,
+})
+
 -- Windows
 hl.bind(mod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }))
 hl.bind(mod .. " + T", hl.dsp.window.float({ action = "toggle" }))
