@@ -112,15 +112,19 @@ it does not add a virtual display or change the video codec.
 ## Scratchpads
 
 `Super+S` and `Super+N` toggle independent scratchpads. `Super+Alt+S/N` moves
-the focused window into one without following it. Scratchpads start below the
-24-pixel bar, with a 12-pixel margin on every side to show the workspace behind.
+the focused window into one without following it. Windows opened in or moved
+into either scratchpad float by default; `Super+T` can still toggle floating.
+Switching regular workspaces hides the scratchpad without closing its apps.
 
 ## Quake consoles
 
 `Super+grave` toggles the terminal console; `Super+apostrophe` toggles the agent
-console. Moving the pointer outside leaves them open. A left, right, or middle
-click outside a console—including on another monitor—hides it without closing
-the terminal or consuming the click. Scratchpads are unaffected.
+console. Switching regular workspaces hides the console without stopping its
+shell or agent. New windows that would land in a console are sent to the regular
+workspace underneath it; if the new window takes focus, the console hides.
+Moving the pointer outside leaves the console open. A left, right, or middle
+click outside it—including on another monitor—hides it without consuming the
+click. Scratchpads are unaffected by outside clicks.
 
 ## Screenshots
 

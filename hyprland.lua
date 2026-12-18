@@ -53,6 +53,7 @@ hl.config({
         dim_special = 0.35, -- Make scratchpads/consoles stand out from the workspace behind.
     },
     animations = { enabled = false },
+    binds = { hide_special_on_workspace_change = true },
     misc = {
         force_default_wallpaper = 0, disable_hyprland_logo = true, -- wallpaper comes from Quickshell
         -- Let activation requests reveal the target window, including special workspaces.
@@ -181,8 +182,12 @@ end
 -- Scratchpads sit below the bar with a small margin showing the workspace behind.
 -- Normal workspaces never change size when toggling special workspaces.
 -- With a command: keep the centered, half-height, screen-edge Quake console.
+local consoles, scratchpads = {}, {}
+local console_tag = "quake-console"
 local function special_workspace(name, key, command)
     local workspace = "special:" .. name
+    local overlays = command and consoles or scratchpads
+    overlays[workspace] = true
     local last_geometry
 
     local function cover(top, right, bottom, left)
@@ -232,7 +237,7 @@ local function special_workspace(name, key, command)
     if command then
         hl.on("workspace.created", function(ws)
             if ws.name == workspace and ws.is_empty then
-                hl.exec_cmd("[workspace " .. workspace .. " silent] " .. command)
+                hl.exec_cmd(command, { workspace = workspace .. " silent", tag = "+" .. console_tag })
             end
         end)
         cover(0, 0, 0, 0)
@@ -268,6 +273,45 @@ special_workspace("console-terminal", "grave", terminal)
 local quoted_agent = "'" .. agent:gsub("'", "'\\''") .. "'"
 special_workspace("console-agent", "apostrophe", terminal .. " -e zsh -ic " .. quoted_agent)
 
+local function float_scratchpad_window(window, ws)
+    if not ws or not scratchpads[ws.name] or window.floating then return end
+    -- Let Hyprland finish mapping or moving the window before changing its layout.
+    hl.timer(function()
+        local current = window.workspace
+        if window.mapped and current and scratchpads[current.name] and not window.floating then
+            hl.dispatch(hl.dsp.window.float({ window = window, action = "set" }))
+        end
+    end, { timeout = 1, type = "oneshot" })
+end
+hl.on("window.move_to_workspace", float_scratchpad_window)
+
+hl.on("window.open", function(window)
+    local ws = window.workspace
+    if not ws or not consoles[ws.name] then
+        float_scratchpad_window(window, ws)
+        return
+    end
+    -- The one-shot launch rule marks only the console itself, not its child windows.
+    for _, tag in ipairs(window.tags) do
+        if tag == console_tag .. "*" then return end
+    end
+    local console = ws.name
+    hl.timer(function()
+        local current = window.workspace
+        if not window.mapped or not current or current.name ~= console then return end
+        local monitor = current.monitor
+        local target = monitor and monitor.active_workspace
+        if target then
+            -- Follow focused launches so the console hides and the app is visible.
+            hl.dispatch(hl.dsp.window.move({
+                window = window,
+                workspace = target.addressable_name,
+                follow = window.active and current.visible,
+            }))
+        end
+    end, { timeout = 1, type = "oneshot" })
+end)
+
 -- Hide only the Quake consoles on an outside click, not on mouse movement.
 -- Keep the terminal running in its special workspace and pass the click through.
 local function dismiss_console_outside()
@@ -275,7 +319,7 @@ local function dismiss_console_outside()
     if not cursor then return end
     for _, monitor in ipairs(hl.get_monitors()) do
         local ws = monitor.active_special_workspace
-        if ws and (ws.name == "special:console-terminal" or ws.name == "special:console-agent") then
+        if ws and consoles[ws.name] then
             local inside = false
             for _, window in ipairs(ws:get_windows()) do
                 if window.mapped and not window.hidden then
